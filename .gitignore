@@ -1,0 +1,20 @@
+# Local revision control data
+.lore/
+.urc/
+
+# Generated UEFN data
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+
+# Local editor and IDE settings
+.vs/
+.vscode/
+*.code-workspace
+*.sln
+*.suo
+*.VC.db
+*.opensdf
+*.opendb
+Desktop.ini
