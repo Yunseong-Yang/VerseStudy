@@ -15,7 +15,7 @@
 		"bSuppressAutomaticVersePathAssignment": false,
 		"projectVersePath": ""
 	},
-	"compatibilityVersion": "42.10",
+	"compatibilityVersion": "42.20",
 	"requiredRedirectorStartingVersion": "42.10.57819926",
 	"editorPermissions": [],
 	"epicApp": "",
@@ -55,7 +55,11 @@
 				"bIsSceneGraphSystemAllowed": true,
 				"bEnableOneFilePerEntity": false
 			},
-			"version": 1
+			"version": 1,
+			"DefaultPawn":
+			{
+				"bUseDefaultCharacter": true
+			}
 		}
 	}
 }
