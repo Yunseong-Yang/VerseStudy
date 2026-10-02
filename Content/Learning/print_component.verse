@@ -8,34 +8,31 @@ using { /Verse.org/Simulation }
 # 단순히 메시지를 프린트 하기 위한 컴포넌트
 print_component<public> := class<final_super>(component):
 
-    <#>
-        간단한 멤버 상수 표현
-    myNumber : int = 0
-    myString : string = "Hello"
-
-    <#> 
-        간단한 멤버 변수 표현
-
-    var MyMutableInt : int = 1
-    var MyMutableString: string = "abc"
+    var Descendants : []entity = array{}
+    var Ancestors : []entity = array{}
+    ArrayOfInts :[]int = array{1, 2, 3, 4, 5}
 
     OnBeginSimulation<override>():void =
         (super:)OnBeginSimulation()
 
-        <#
-        Print("Hello World!")
-        Print("My number is : {myNumber}")
-        Print("My string is : {myString}")
-        myOwningEntDiagnostic := ToDiagnostic(Entity)
-        myLocalConstant := 5
-        Print(myOwningEntDiagnostic)
-        Print("My local constant is : {myLocalConstant}")
-        #>
+        <# Entity.FindDescendantEntities는 entity의 모든 자식을 찾음(자신 포함) #>
+        for (Desc : Entity.FindDescendantEntities(entity)):
+            set Descendants += array{Desc}
+            Print("Descendant : " + ToDiagnostic(Desc))
+        
+        <# Entity.FindDescendantEntities는 entity의 모든 조상을 찾음(자신 미포함) #>
+        for (Anc : Entity.FindAncestorEntities(entity)):
+            set Ancestors += array{Anc}
+            Print("Ancestor : " + ToDiagnostic(Anc))
 
-        Print("MyMutableInt: {MyMutableInt}")
-        Print("MyMutableString: {MyMutableString}")
 
-        var MyLocalMutableVariable : float = 3.14
-        Print("MyLocalMutableVariable: {MyLocalMutableVariable}")
+        if (FirstEntity := Descendants[0]):
+            Print("First Entity: " + ToDiagnostic(FirstEntity))
+
+        
+        for (Index -> Element : ArrayOfInts):
+            Print("Index : {Index} , " + "Element: {Element}")
+
+        
 
 
