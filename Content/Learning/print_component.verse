@@ -10,29 +10,42 @@ print_component<public> := class<final_super>(component):
 
     var Descendants : []entity = array{}
     var Ancestors : []entity = array{}
-    ArrayOfInts :[]int = array{1, 2, 3, 4, 5}
 
     OnBeginSimulation<override>():void =
         (super:)OnBeginSimulation()
 
-        <# Entity.FindDescendantEntities는 entity의 모든 자식을 찾음(자신 포함) #>
-        for (Desc : Entity.FindDescendantEntities(entity)):
-            set Descendants += array{Desc}
-            Print("Descendant : " + ToDiagnostic(Desc))
+        <#>
+            ':' 다음에는 다음 문단이 개행이 되어야 함
+            'do' 다음에는 다음 문단이 같은 라인에 작성되어야 함
+        set Descendants = for (Desc : Entity.FindDescendantEntities(entity)) : 
+            Desc        
+        set Ancestors = for (Anc : Entity.FindAncestorEntities(entity)) do Anc
+
+        <#>
+            for문 안에서는 다음과 같이 정의됨
+            ':'에서는 컨테이너에서 요소를 하나씩 꺼내서 Desc에 담는 역할
+            (~안의 각 요소)
+            ':='는 값 하나를 계산해서 상수로 정의
+            (이 값으로 정의)
+
+        for (Desc : Descendants, Parent := Desc.GetParent[]) :
+            Print("Parent = " + ToDiagnostic(Parent))
         
-        <# Entity.FindDescendantEntities는 entity의 모든 조상을 찾음(자신 미포함) #>
-        for (Anc : Entity.FindAncestorEntities(entity)):
-            set Ancestors += array{Anc}
-            Print("Ancestor : " + ToDiagnostic(Anc))
+        <# 시뮬레이션 엔티티는 부모가 없으므로 반복이 중지됨#>
+        for (Anc : Ancestors, Parent := Anc.GetParent[]) do Print("Parent = " + ToDiagnostic(Parent))
 
-
-        if (FirstEntity := Descendants[0]):
-            Print("First Entity: " + ToDiagnostic(FirstEntity))
-
-        
-        for (Index -> Element : ArrayOfInts):
-            Print("Index : {Index} , " + "Element: {Element}")
-
+        <#>
+            for: block + do : block 형태
+            for :
+                Desc : Descendants
+                Parent := Desc.GetParent[]
+            do:
+                Print("Parent = " + ToDiagnostic(Parent))
         
 
+        <#>
+            Range 반복 처리 및 점 표기법
+        var IntArray:[]int = array{}
+        set IntArray = for (I := 1..10) do I
 
+        for(Element : IntArray). Print("Element: {Element}")
