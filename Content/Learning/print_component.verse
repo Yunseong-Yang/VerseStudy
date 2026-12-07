@@ -8,16 +8,30 @@ using { /Verse.org/Simulation }
 # 단순히 메시지를 프린트 하기 위한 컴포넌트
 print_component<public> := class<final_super>(component):
 
-    var Ancestors : []entity = array{}
+    # Optional은 값이 "있을 수도 있고 없을 수도 있는" 타입. 타입 앞에 '?'을 붙임
+    # int -> 정수가 반드시 있음
+    # ?int -> 정수가 있거나 비어있음
+    
+    # 초기화는 var MaybeScore : ?int = false 처럼 할 수 있음
+    # Optional 형변환은 'option'키워드 사용 ex) option{100}
+
+    # Optional은 값이 아니므로 뒤에 '?'를 붙여서 값으로 빼줘야 함 ex) int?
+
+    var Parents : []?entity = array{}
+
     OnBeginSimulation<override>():void =
         (super:)OnBeginSimulation()
 
-        set Ancestors = for(Anc : Entity.FindAncestorEntities(entity)) do Anc
+        <# 
+        set Parents = for (Ancestor : Entity.FindAncestorEntities(entity)):
+            option{Ancestor.GetParent[]}
+        #>
+        for (Ancestor : Entity.FindAncestorEntities(entity)):
+            set Parents += array{option{Ancestor.GetParent[]}}
 
-        for :
-            Anc : Ancestors
-        do:
-            if (Parent := Anc.GetParent[]):
-                Print("Ancestor: " + ToDiagnostic(Anc) + "Parent : " + ToDiagnostic(Parent))
+        
+        for (Parent : Parents):
+            if (Parent?):
+                Print("Has Parent")
             else:
-                Print("Ancestor: " + ToDiagnostic(Anc))
+                Print("No Parent")
