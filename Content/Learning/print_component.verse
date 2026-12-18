@@ -23,6 +23,6 @@ print_component<public> := class<final_super>(component):
 
         # Map의 Key, Value 추출
         for(Ent -> HasParent : AncestorMaps):
-            # if (Parent is HasParent?), 문장 치환처럼 is, at, of를 사용할 수 있지만 이는 선택적
+            # if (Parent is HasParent?), 문장 치환처럼 is(:=), at([]), of(())를 사용할 수 있지만 이는 선택적
             if (Parent := HasParent?) then Print("Ancestor Has Parent") else Print("Ancestor Has No Parent")
 
