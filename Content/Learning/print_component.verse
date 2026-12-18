@@ -13,29 +13,16 @@ print_component<public> := class<final_super>(component):
     OnBeginSimulation<override>():void =
         (super:)OnBeginSimulation()
 
-        
-        AncestorsAndParent : []tuple(entity, ?entity) = for (Ancestor : Entity.FindAncestorEntities(entity)):
-            MaybeParent : ?entity = option{Ancestor.GetParent[]}
-            (Ancestor, MaybeParent)
+        # Map은 아래와 같이 선언
+        var AncestorMaps : [entity]?entity = map{}
 
-        # 변수로 정의해서 1개씩 넣을 때,
-        # var AncestorsAndParent : []tuple(entity, ?entity) = array{}
+        # for(Anc : Entity.FindAncestorEntities(entity), set AncestorMaps[Anc] = option{Anc.GetParent[]}):
+        for(Anc : Entity.FindAncestorEntities(entity)):
+            # Map의 Key, Value 할당
+            if(set AncestorMaps[Anc] = option{Anc.GetParent[]}):
 
-        # for (Ancestor : Entity.FindAncestorEntities(entity)):
-        #     MaybeParent : ?entity = option{Ancestor.GetParent[]}
-        #     set AncestorsAndParent += array{(Ancestor, MaybeParent)}
-        
-        for (Pair : AncestorsAndParent):
-            if (Parent := Pair(1)?):
-                Print("Ancestor: " + ToDiagnostic(Pair(0)) + "Parent: " + ToDiagnostic(Parent))
-            else:
-                Print("Ancestor: " + ToDiagnostic(Pair(0)))
+        # Map의 Key, Value 추출
+        for(Ent -> HasParent : AncestorMaps):
+            # if (Parent is HasParent?), 문장 치환처럼 is, at, of를 사용할 수 있지만 이는 선택적
+            if (Parent := HasParent?) then Print("Ancestor Has Parent") else Print("Ancestor Has No Parent")
 
-
-        # 소괄호 대신 of 키워드를 활용할 수도 있음
-        # for (Pair : AncestorsAndParent):
-        #     if (Parent := (Pair of 1)?):
-        #         Print of "Ancestor : " + ToDiagnostic(Pair of 0) + "Parent: " + ToDiagnostic(Parent)
-        #     else:
-        #         # ToDiagnostic of Pair of 0 -> 컴파일 에러
-        #         Print of "Ancestor : " + ToDiagnostic of (Pair(0))
