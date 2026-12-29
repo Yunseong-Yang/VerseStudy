@@ -16,29 +16,20 @@ draw_shape := enum:
 # 디버깅 용 컴포넌트
 debug_draw_component<public> := class<final_super>(component):
     DebugDraw : debug_draw = debug_draw {}
-    @ editable Shape : draw_shape := draw_shape.Sphere
-    @ editable DurationPolicy : debug_draw_duration_policy = debug_draw_duration_policy.Persistent
 
     OnBeginSimulation<override>():void =
 
         (super:)OnBeginSimulation()
 
-        DrawShape()
+        LocRot := GetLocRot()
+        Loc := LocRot of 0
+        Rot := LocRot of 1
 
-        NewLoc := vector3 :
-            Left := Entity.GetGlobalTransform().Translation.Left
-            Up := Entity.GetGlobalTransform().Translation.Up + 500.0
-            Forward := Entity.GetGlobalTransform().Translation.Forward
-
-        DrawShape(NewLoc, Entity.GetGlobalTransform().Rotation)
-
-    DrawShape() : void = 
-        Loc := Entity.GetGlobalTransform().Translation
-        Rot := Entity.GetGlobalTransform().Rotation
-
-        DebugDraw.DrawSphere(Loc, ?DrawDurationPolicy := DurationPolicy)
+        DrawShape(Loc, Rot)
+    
+    GetLoc() : vector3 = Entity.GetGlobalTransform().Translation
+    GetRot() : rotation = Entity.GetGlobalTransform().Rotation
+    GetLocRot() : tuple(vector3, rotation) = (GetLoc(), GetRot())
 
     DrawShape(Loc : vector3, Rot : rotation) : void =
-        case(Shape):
-            draw_shape.Sphere => DebugDraw.DrawSphere(Loc, ?DrawDurationPolicy := DurationPolicy)
-            draw_shape.Box => DebugDraw.DrawBox(Loc, Rot, ?DrawDurationPolicy := DurationPolicy)
+        DebugDraw.DrawSphere(Loc)
