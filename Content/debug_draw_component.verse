@@ -17,19 +17,20 @@ draw_shape := enum:
 debug_draw_component<public> := class<final_super>(component):
     DebugDraw : debug_draw = debug_draw {}
 
+    @editable
+    DurationPolicy : debug_draw_duration_policy = debug_draw_duration_policy.Persistent
+    
     OnBeginSimulation<override>():void =
 
         (super:)OnBeginSimulation()
 
-        LocRot := GetLocRot()
-        Loc := LocRot of 0
-        Rot := LocRot of 1
-
-        DrawShape(Loc, Rot)
+        DrawShape(GetLocRotPol())
     
     GetLoc() : vector3 = Entity.GetGlobalTransform().Translation
     GetRot() : rotation = Entity.GetGlobalTransform().Rotation
     GetLocRot() : tuple(vector3, rotation) = (GetLoc(), GetRot())
+    GetLocRotPol() : tuple(vector3, rotation, debug_draw_duration_policy) = (GetLocRot()(0), GetLocRot()(1), DurationPolicy)
 
-    DrawShape(Loc : vector3, Rot : rotation) : void =
-        DebugDraw.DrawSphere(Loc)
+    DrawShape(Loc : vector3, Rot : rotation, Pol : debug_draw_duration_policy) : void =
+        DebugDraw.DrawBox(Loc, Rot, ?DrawDurationPolicy := Pol)
+
