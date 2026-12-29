@@ -31,6 +31,8 @@ debug_draw_component<public> := class<final_super>(component):
     GetLocRot() : tuple(vector3, rotation) = (GetLoc(), GetRot())
     GetLocRotPol() : tuple(vector3, rotation, debug_draw_duration_policy) = (GetLocRot()(0), GetLocRot()(1), DurationPolicy)
 
-    DrawShape(Loc : vector3, Rot : rotation, Pol : debug_draw_duration_policy) : void =
+    DrawShape<public>(Loc : vector3, Rot : rotation, Pol : debug_draw_duration_policy) : void =
         DebugDraw.DrawBox(Loc, Rot, ?DrawDurationPolicy := Pol)
 
+    DrawShape<public>() : void =
+        DrawShape(GetLocRotPol())
