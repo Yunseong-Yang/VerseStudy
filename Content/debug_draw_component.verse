@@ -15,23 +15,30 @@ draw_shape := enum:
 
 # 디버깅 용 컴포넌트
 debug_draw_component<public> := class<final_super>(component):
+    DebugDraw : debug_draw = debug_draw {}
+    @ editable Shape : draw_shape := draw_shape.Sphere
+    @ editable DurationPolicy : debug_draw_duration_policy = debug_draw_duration_policy.Persistent
+
     OnBeginSimulation<override>():void =
 
         (super:)OnBeginSimulation()
 
-        # debug_draw의 객체 만들기
-        DebugDraw:debug_draw = debug_draw{}
+        DrawShape()
 
-        # draw_shape enum 객체 만들기. 기본값은 Sphere로
-        Shape:draw_shape = draw_shape.Sphere
+        NewLoc := vector3 :
+            Left := Entity.GetGlobalTransform().Translation.Left
+            Up := Entity.GetGlobalTransform().Translation.Up + 500.0
+            Forward := Entity.GetGlobalTransform().Translation.Forward
 
-        # 엔티티의 전역 좌표를 가져옴
-        
+        DrawShape(NewLoc, Entity.GetGlobalTransform().Rotation)
+
+    DrawShape() : void = 
         Loc := Entity.GetGlobalTransform().Translation
         Rot := Entity.GetGlobalTransform().Rotation
-        
-        # enum에 따른 케이스 처리. 실패할 수 있는 case는 if로 분리하는 등 실패에 대한 케이스도 처리해야 함
-        # 실패 케이스를 처리하지 않으면 컴파일 에러
-        case (Shape):
-            draw_shape.Sphere => DebugDraw.DrawSphere(Loc)
-            draw_shape.Box => DebugDraw.DrawBox(Loc, Rot)
+
+        DebugDraw.DrawSphere(Loc, ?DrawDurationPolicy := DurationPolicy)
+
+    DrawShape(Loc : vector3, Rot : rotation) : void =
+        case(Shape):
+            draw_shape.Sphere => DebugDraw.DrawSphere(Loc, ?DrawDurationPolicy := DurationPolicy)
+            draw_shape.Box => DebugDraw.DrawBox(Loc, Rot, ?DrawDurationPolicy := DurationPolicy)
